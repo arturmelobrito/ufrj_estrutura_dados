@@ -1,0 +1,12 @@
+figura,fechada,x,y
+quadrado,1,0,0
+quadrado,1,2,0
+quadrado,1,2,2
+quadrado,1,0,2
+vizinho,1,3,1
+vizinho,1,5,1
+vizinho,1,5,3
+vizinho,1,3,3
+linha,0,0,-1
+linha,0,2,-1
+linha,0,4,-2
