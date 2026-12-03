@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.venv-win/
+.venv-wsl/
+dados/
+relatorio.aux
+relatorio.log
+relatorio.out

@@ -1,0 +1,168 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage{babel}
+\babelprovide[main,import=pt-BR]{brazilian}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}[Scale=0.88]
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  urlcolor=blue,
+  pdftitle={Tarefa 06 — Relatório de Análise Crítica},
+  pdfauthor={Emanuel Cardoso da Silva, Alanna Figueiredo Simões, Felipe Rodrigues Schoeffer, Artur de Melo Brito, Matheus de Sousa}
+}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlength{\emergencystretch}{2em}
+
+\begin{document}
+\begin{titlepage}
+\centering
+{\large Universidade Federal do Rio de Janeiro\par}
+Instituto de Matemática\par
+Departamento de Matemática Aplicada\par
+\vspace{1.4cm}
+MAE014 — Tópicos em Ciência de Dados B\par
+Estruturas de Dados e seus Algoritmos\par
+Prof. Milton R. Ramirez\par
+\vfill
+{\Huge\bfseries Tarefa 06\par}
+\vspace{0.4cm}
+{\LARGE Estruturas de Dados Hierárquicas\par}
+{\LARGE Árvore Binária de Busca\par}
+\vspace{0.8cm}
+{\large Relatório de Análise Crítica com Post-Mortem de IA\par}
+\vfill
+{\large\bfseries Integrantes do grupo\par}
+\vspace{0.35cm}
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l@{\hspace{1.5cm}}c@{}}
+\hline
+\textbf{Nome completo} & \textbf{DRE} \\
+\hline
+Emanuel Cardoso da Silva & 122033151 \\
+Alanna Figueiredo Simões & 120053919 \\
+Felipe Rodrigues Schoeffer & 123311188 \\
+Artur de Melo Brito & 117224234 \\
+Matheus de Sousa & 123536584 \\
+\hline
+\end{tabular}\par}
+\vspace{0.8cm}
+\url{https://github.com/arturmelobrito/ufrj_estrutura_dados}\par
+\vspace{1cm}
+Rio de Janeiro\par
+Novembro de 2026
+\end{titlepage}
+
+\ifdefined\SomenteCapa\else
+\section{Implementação}
+
+\textbf{Árvore.} Em \texttt{arvore.py}, a classe \texttt{No} guarda a
+chave, a referência associada e dois filhos. \texttt{ArvoreBinariaBusca}
+aceita uma raiz vazia ou um iterável de pares. Na inserção e na busca, o
+operador \texttt{<} determina o ramo. Quando o nó removido tem dois filhos,
+seu sucessor em ordem fornece a chave e a referência substitutas. Os
+percursos em pré-ordem, em ordem e em pós-ordem usam pilhas. O percurso em
+largura usa uma fila. A limpeza desliga os nós iterativamente. Os índices
+da aplicação ativam rotações AVL para manter a altura logarítmica.
+
+\textbf{Registros.} Em \texttt{registros.py}, cada linha TXT tem 146 bytes
+em UTF-8 e contém flag, CPF, nome e data de nascimento. O nome recebe
+preenchimento por espaços e os delimitadores têm posições fixas. Após localizar
+a chave, a aplicação lê a linha $p$ com um \texttt{seek} para
+$(p-1)\cdot 146$. Uma flag distingue linhas ativas e removidas. Novos
+registros são anexados ao fim, preservando todas as posições existentes.
+O terminal permite digitação e importação de CSV.
+
+\textbf{Índices.} Em \texttt{arquivo.py}, há uma AVL por campo escolhido.
+Cada chave da árvore é o par (valor normalizado, número da linha). Assim,
+nomes ou datas iguais conservam entradas distintas e são recuperados em
+ordem de linha. A busca usa o intervalo de chaves do valor solicitado,
+então lê somente os registros encontrados. No caso de ausência, a
+consulta faz zero leituras de registros. A exportação percorre um índice
+em ordem e grava os resultados diretamente em um CSV.
+
+\textbf{Persistência.} Um diário JSON Lines separado guarda os campos e
+as alterações de chave e posição. Na abertura, ele repõe as árvores. Ao
+gravar uma mutação, o diário registra a operação pendente antes de
+alterar o TXT e confirma o estado após sincronizar os dados. Quando o
+diário está incompleto ou a assinatura do TXT mudou, os índices são
+reconstruídos em fluxo. A exclusão mútua usa a biblioteca padrão de cada
+sistema. O terminal é implementado em \texttt{\_\_main\_\_.py}.
+
+\section{Complexidade e limites}
+
+Com $n$ nós e altura $h$, inserção, busca e remoção na ABB custam $O(h)$.
+A ABB simples pode alcançar $h=n$ para chaves ordenadas. Para as AVLs,
+$h=O(\log n)$. Os percursos e a limpeza visitam $O(n)$ nós. Os percursos
+em profundidade usam $O(h)$ de espaço auxiliar e o de largura usa
+$O(w)$, com $w$ igual à largura máxima. Consultar $k$ resultados
+em um índice AVL custa $O(\log n+k)$ e realiza $k$ leituras diretas.
+
+Com $i$ índices e $n$ registros ativos, a memória das árvores é $O(in)$.
+Cada registro completo é tratado individualmente. Anexar a linha ou
+alterar a flag custa $O(1)$ em I/O por registro de tamanho fixo. A
+manutenção das árvores acrescenta $O(i\log n)$ por mutação. A abertura
+normal depende do número de eventos do diário. Uma reconstrução lê todas
+as linhas físicas, inclusive as removidas, e reinsere as chaves ativas.
+O percurso da exportação é $O(n)$, com uma leitura direta por registro.
+As estimativas consideram chaves de tamanho limitado. A solução mantém
+os índices na memória e o conteúdo completo no TXT.
+
+\section{Post-Mortem de IA}
+
+\textbf{Log de iteração.} O pedido ao ChatGPT/Codex combinou a
+especificação do PDF com o padrão de entrega da atividade anterior.
+
+\begin{quote}
+\raggedright
+ok chat, terminamos essa tarefa. Agora vamos para a tarefa 6 sobre arvore binaria
+de busca [Tarefa 06 - Arvore Binaria de Busca.pdf](<instrucoes/\allowbreak{}Tarefa 06 -
+Arvore Binaria de Busca.pdf>) . Siga o mesmo padrao que fizemos para essa tarefa
+5 e siga os passos pedidos no pdf. Lembre de no readme passar indicacoes de
+execucao para ambos SOs, bibliotecas em requirements.txt se necessario, testes e
+documentacao.
+\end{quote}
+
+\textbf{Revisão da primeira implementação.} A IA gerou o trecho abaixo
+para rejeitar arquivos com um final incompleto. A checagem detectava uma
+linha truncada, mas bloqueava a reabertura após uma interrupção durante
+um anexo. A mensagem foi reproduzida ao gravar apenas o prefixo de um
+segundo registro depois de uma entrada pendente no diário.
+
+\begin{verbatim}
+            tamanho = os.fstat(arquivo.fileno()).st_size
+            self._linhas, resto = divmod(tamanho, TAMANHO_LINHA)
+            if resto:
+                raise ValueError("O arquivo de registros termina com uma linha incompleta.")
+\end{verbatim}
+
+\textbf{Refatoração e testes.} A entrada pendente passou a guardar a
+operação, a linha e a identificação e o tamanho anterior do TXT. Se esses
+dados confirmam que o trecho final pertence a um anexo interrompido, a
+abertura trunca o trecho parcial e recompõe os índices. A regressão
+verifica a recuperação da primeira linha e a reutilização da posição
+seguinte. Outro teste verifica que um arquivo parcial sem confirmação no
+diário é devolvido intacto. Uma falha injetada após gravar a linha
+completa confirmou que o registro durável volta a aparecer após a
+reconstrução.
+
+\section{Resultados}
+
+A bateria executou 17 testes em Python 3.10. Foram verificados os cinco
+percursos, os três casos de remoção, as invariantes AVL, a persistência
+de índices, a preservação de linhas após exclusão, os empates e as
+exportações ordenadas por CPF, nome e nascimento. Uma medição com 500
+chaves crescentes produziu altura 500 na ABB simples e altura 9 na AVL,
+com a mesma sequência em ordem. O teste de consulta confirmou zero
+decodificações de linha para uma chave ausente e duas para um resultado
+com duas ocorrências.
+
+O acesso por posição evita percorrer o TXT a cada consulta. O
+balanceamento mantém as buscas eficientes mesmo em entradas ordenadas.
+A abertura do diário e a memória dos índices são custos relevantes
+quando a base cresce. O comando \texttt{reindexar} compacta o histórico
+do diário e preserva as posições do arquivo de registros.
+\fi
+\end{document}
