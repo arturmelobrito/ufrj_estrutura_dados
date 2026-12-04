@@ -1,0 +1,162 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage{babel}
+\babelprovide[main,import=pt-BR]{brazilian}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}[Scale=0.88]
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  urlcolor=blue,
+  pdftitle={Tarefa 09 — Relatório de Análise Crítica},
+  pdfauthor={Emanuel Cardoso da Silva, Alanna Figueiredo Simões, Felipe Rodrigues Schoeffer, Artur de Melo Brito, Matheus de Sousa}
+}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlength{\emergencystretch}{2em}
+
+\begin{document}
+\begin{titlepage}
+\centering
+{\large Universidade Federal do Rio de Janeiro\par}
+Instituto de Matemática\par
+Departamento de Matemática Aplicada\par
+\vspace{1.4cm}
+MAE014 — Tópicos em Ciência de Dados B\par
+Estruturas de Dados e seus Algoritmos\par
+Prof. Milton R. Ramirez\par
+\vfill
+{\Huge\bfseries Tarefa 09\par}
+\vspace{0.4cm}
+{\LARGE Ordenação Externa por MergeSort\par}
+\vspace{0.8cm}
+{\large Relatório de Análise Crítica com Post-Mortem de IA\par}
+\vfill
+{\large\bfseries Integrantes do grupo\par}
+\vspace{0.35cm}
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l@{\hspace{1.5cm}}c@{}}
+\hline
+\textbf{Nome completo} & \textbf{DRE} \\
+\hline
+Emanuel Cardoso da Silva & 122033151 \\
+Alanna Figueiredo Simões & 120053919 \\
+Felipe Rodrigues Schoeffer & 123311188 \\
+Artur de Melo Brito & 117224234 \\
+Matheus de Sousa & 123536584 \\
+\hline
+\end{tabular}\par}
+\vspace{0.8cm}
+\url{https://github.com/arturmelobrito/ufrj_estrutura_dados}\par
+\vspace{1cm}
+Rio de Janeiro\par
+Dezembro de 2026
+\end{titlepage}
+
+\ifdefined\SomenteCapa\else
+\section{Problema e implementação}
+
+O exercício ordena um CSV maior que a memória reservada ao lote de ordenação.
+O conjunto escolhido é um CSV sintético de pessoas com as colunas
+\texttt{id}, \texttt{nome} e \texttt{cidade}. O gerador percorre uma progressão
+modular para gravar IDs únicos fora de ordem sem manter uma permutação em
+memória. A interface recebe os caminhos de entrada e saída, a coluna-chave por
+nome ou posição e o sentido de ordenação. A chave pode ser textual, inteira ou
+decimal. O processamento preserva as linhas com chaves iguais em ordem de entrada.
+
+\textbf{Divisão.} O módulo \texttt{ordenacao.py} lê um registro CSV por vez.
+Para cada registro, estima a memória de seus campos, sua chave, a tupla e as
+referências usadas na ordenação. Quando o próximo registro excederia o
+orçamento, ordena o lote atual com \texttt{list.sort} e grava um run temporário.
+O próximo registro começa o lote seguinte. Cada run inclui cabeçalho e usa as
+mesmas regras de delimitação da entrada.
+
+\textbf{Fusão.} A rotina divide recursivamente a faixa de runs em duas
+metades. O caso-base retorna o arquivo de um único run. Depois de resolver
+as metades, dois leitores avançam em seus arquivos conforme a comparação
+dos candidatos. Um escritor grava a fusão sequencialmente e os runs consumidos
+são apagados. O run final é movido para o caminho de saída. Os arquivos de
+trabalho ficam em um diretório temporário no mesmo volume da saída, o que
+permite substituir o destino com uma operação de renomeação ao fim.
+
+\textbf{Módulos.} A geração de dados fica em \texttt{dados.py}, a interface
+em \texttt{\_\_main\_\_.py} e a implementação do MergeSort em
+\texttt{ordenacao.py}. Os testes usam \texttt{unittest} e arquivos temporários
+independentes. O README contém o fluxo para Windows e WSL.
+
+\section{Complexidade e resultados}
+
+Se $n_i$ é a quantidade de registros no run inicial $i$ e $r$ é a quantidade
+de runs, a ordenação interna usa $O(\sum_i n_i\log n_i)$ comparações no pior
+caso. As fusões binárias fazem $O(n\log r)$ comparações para $n$ registros.
+Cada nível de fusão percorre os runs sequencialmente. O tamanho das chaves
+também afeta o custo de cada comparação.
+
+A memória de divisão depende do orçamento estimado do lote e da leitura do
+próximo registro. Cada fusão compara até dois registros candidatos por vez
+e a pilha recursiva tem profundidade $O(\log r)$. A implementação referencia
+os runs por números e calcula seus caminhos conforme a recursão. A entrada é
+mantida no disco. Durante a fusão pode haver dois exemplares dos dados
+em disco de trabalho simultaneamente, além dos cabeçalhos dos runs. A
+estimativa do lote cobre objetos e referências da ordenação, com memória do
+interpretador e buffers do CSV fora do orçamento contabilizado.
+
+No WSL, o gerador produziu 20.000 registros em 718.910 bytes. Com um orçamento
+de 65.536 bytes, a ordenação criou 122 runs e executou 121 fusões. O maior
+lote teve 166 registros e o pico estimado foi de 65.527 bytes. A verificação
+em fluxo confirmou que a saída continha exatamente os IDs 1 a 20.000 em
+ordem crescente e que o diretório de trabalho havia sido removido.
+
+\section{Post-mortem de IA}
+
+\textbf{Log de iteração.} O trecho do pedido ao ChatGPT/Codex relevante para
+esta tarefa foi o seguinte.
+
+\begin{quote}
+\raggedright
+Siga o mesmo padrao que estamos seguindo com cada uma das tarefas, e siga os
+passos pedidos no pdf. Lembre de nos readmes especificos das tarefas passar
+indicacoes de execucao para ambos SOs, bibliotecas em requirements.txt se
+necessario, testes e documentacao.
+\end{quote}
+
+O enunciado detalhou a divisão em runs gravados no disco e a fusão externa
+binária. A primeira versão gerada usava comparações estritas na fusão.
+
+\begin{verbatim}
+esquerda_primeiro = chave_a > chave_b if descendente else chave_a < chave_b
+if esquerda_primeiro:
+    escritor.writerow(linha_a)
+    item_a = next(a, None)
+else:
+    escritor.writerow(linha_b)
+    item_b = next(b, None)
+\end{verbatim}
+
+\textbf{Revisão.} Se as chaves eram iguais, as duas comparações estritas
+eram falsas e o escritor escolhia a metade da direita. Com um buffer
+de 400 bytes e a entrada \texttt{2,Ana}, \texttt{1,Caio}, \texttt{2,Bia},
+a primeira implementação gerou três runs e produziu
+\texttt{2,Bia}, \texttt{2,Ana}, \texttt{1,Caio} em ordem descendente.
+A asserção que verificava a prioridade de Ana falhou.
+
+\textbf{Refatoração.} A comparação passou a usar \texttt{<=} na ordem
+ascendente e \texttt{>=} na descendente. A metade esquerda reúne registros
+lidos antes da direita. Preservar sua prioridade em cada empate torna a fusão
+estável, complementando a ordenação estável de cada run dentro do buffer.
+
+\textbf{Evidência.} A reprodução corrigida devolveu
+\texttt{2,Ana}, \texttt{2,Bia}, \texttt{1,Caio}. A bateria com 12 testes
+verificou os dois sentidos, chaves repetidas em runs separados, precisão de
+decimais, campos citados e multilinha, entrada maior que o buffer e limpeza
+com falhas. O teste de erro durante a fusão preservou uma saída preexistente.
+
+\section{Conclusão}
+
+O experimento confirma que a divisão e a fusão ordenam registros além do
+tamanho reservado ao lote e preservam o conteúdo do CSV. A prioridade da
+metade esquerda mantém a ordem dos empates. O tamanho dos registros e a
+capacidade temporária em disco continuam relevantes ao escolher o buffer.
+\fi
+\end{document}

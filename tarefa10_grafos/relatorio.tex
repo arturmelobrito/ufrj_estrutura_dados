@@ -1,0 +1,200 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage{babel}
+\babelprovide[main,import=pt-BR]{brazilian}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}[Scale=0.88]
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  urlcolor=blue,
+  pdftitle={Tarefa 10 — Relatório de Análise Crítica},
+  pdfauthor={Emanuel Cardoso da Silva, Alanna Figueiredo Simões, Felipe Rodrigues Schoeffer, Artur de Melo Brito, Matheus de Sousa}
+}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlength{\emergencystretch}{2em}
+
+\begin{document}
+\begin{titlepage}
+\centering
+{\large Universidade Federal do Rio de Janeiro\par}
+Instituto de Matemática\par
+Departamento de Matemática Aplicada\par
+\vspace{1.4cm}
+MAE014 — Tópicos em Ciência de Dados B\par
+Estruturas de Dados e seus Algoritmos\par
+Prof. Milton R. Ramirez\par
+\vfill
+{\Huge\bfseries Tarefa 10\par}
+\vspace{0.4cm}
+{\LARGE Grafos e suas representações\par}
+{\LARGE Grafos, Dígrafos, Multigrafos e Hipergrafos\par}
+\vspace{0.8cm}
+{\large Relatório de Análise Crítica com Post-Mortem de IA\par}
+\vfill
+{\large\bfseries Integrantes do grupo\par}
+\vspace{0.35cm}
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l@{\hspace{1.5cm}}c@{}}
+\hline
+\textbf{Nome completo} & \textbf{DRE} \\
+\hline
+Emanuel Cardoso da Silva & 122033151 \\
+Alanna Figueiredo Simões & 120053919 \\
+Felipe Rodrigues Schoeffer & 123311188 \\
+Artur de Melo Brito & 117224234 \\
+Matheus de Sousa & 123536584 \\
+\hline
+\end{tabular}\par}
+\vspace{0.8cm}
+\url{https://github.com/arturmelobrito/ufrj_estrutura_dados}\par
+\vspace{1cm}
+Rio de Janeiro\par
+Dezembro de 2026
+\end{titlepage}
+
+\ifdefined\SomenteCapa\else
+\section{Implementação}
+
+O módulo \texttt{grafos.py} define uma hierarquia com \texttt{Grafo},
+\texttt{Digrafo}, \texttt{Multigrafo} e \texttt{Hipergrafo}. Um vértice
+associa uma chave a um registro, como as coordenadas de um ponto ou o
+indicador de aceitação de um estado. Cada aresta tem um ID, as
+extremidades, o peso e o rótulo. A lista de arestas é o catálogo comum.
+As demais representações acrescentam índices de consulta local.
+
+A lista de adjacência guarda referências às arestas de saída. A matriz
+de adjacência guarda IDs por par de vértices. IDs diferentes em uma
+célula preservam as paralelas. A diagonal representa laços. No
+hipergrafo, as projeções entre pares preservam o ID original, recuperado
+uma única vez por vértice consultado. Na matriz de incidência cada
+coluna identifica uma aresta. Uma origem recebe $-1$, um destino
+recebe $1$ e um laço recebe $2$. Arestas não direcionadas e
+hiperarestas usam $1$ em seus membros distintos.
+
+Em \texttt{algoritmos.py}, BFS usa uma fila e DFS usa uma pilha de
+iteradores, preservando a ordem de visita das arestas. BFS pode
+reconstruir uma cadeia de amizades com o mínimo de apresentações.
+Dijkstra usa um heap com desempate por ordem de inserção e recupera
+a rota a partir dos predecessores. A verificação dos pesos rejeita
+valores negativos antes da busca.
+
+O módulo \texttt{exemplos.py} contém a rede de amizades, o mapa de
+ruas direcionadas, o autômato e o MER. No autômato, cada caractere é
+comparado com os rótulos das transições de saída. Sinais e indicadores
+de expoente são transições paralelas, e dígitos podem percorrer laços.
+Apenas o estado \texttt{q8} aceita uma entrada. No mapa, a rota de A a
+E passa por C, B e D, totalizando 800 metros. \texttt{diagramas.py}
+gera SVG para rede, mapa e MER. No MER, o losango de Alocação tem
+três conexões e o de Convênio tem quatro.
+
+\section{Complexidade e medições}
+
+Sejam $V$ o número de vértices, $E$ o de arestas, $P$ a soma das
+cardinalidades das arestas e $Q$ o total de referências projetadas em
+células da matriz de adjacência. Uma hiperaresta de tamanho $k$
+pode gerar $k(k-1)$ referências. O catálogo usa $O(V+P)$ espaço.
+A tabela separa esse custo do índice adicional. Para um vértice
+consultado, $d$ é o número de arestas de saída, e $r$ é o número
+de IDs lidos de sua linha na matriz de adjacência.
+
+\begin{center}
+\begin{tabular}{lll}
+\hline
+Representação & Espaço adicional & Consulta das saídas \\
+\hline
+Lista de arestas & $O(1)$ & $O(E+P)$ \\
+Lista de adjacência & $O(V+P)$ & $O(d)$ \\
+Matriz de adjacência & $O(V^2+Q)$ & $O(V+r+d\log(d+1))$ \\
+Matriz de incidência & $O(VE+V)$ & $O(E)$ \\
+\hline
+\end{tabular}
+\end{center}
+
+O tempo de BFS e DFS inclui essas consultas para os vértices alcançados
+e o trabalho de enumerar os membros de cada aresta visitada. No caso
+binário com lista de adjacência, o pior caso é $O(V+E)$. Dijkstra faz
+uma verificação de $O(E)$ e soma às consultas até $O(E\log(E+1))$
+em operações de heap no grafo binário. O conjunto de visitados usa
+$O(V)$, e a DFS mantém os iteradores das saídas enquanto os ramos
+correspondentes estão ativos.
+
+O comando \texttt{benchmark --vertices 120 --repeticoes 15}
+gerou quatro topologias com semente 10 e as repetiu nas quatro
+representações. O benchmark registrou bytes rastreados pelo
+\texttt{tracemalloc} ainda vivos após construir o grafo, incluindo
+o catálogo e o índice. Os tempos são medianas em microssegundos
+após aquecimento, com o rastreamento desativado. A tabela resume
+a execução WSL2 no mapa sintético com 239 arcos.
+
+\begin{center}
+\begin{tabular}{lrrrr}
+\hline
+Representação & Bytes & BFS & DFS & Dijkstra \\
+\hline
+Lista de arestas & 31\,344 & 2\,093 & 1\,984 & 2\,062 \\
+Lista de adjacência & 42\,432 & 132 & 208 & 211 \\
+Matriz de adjacência & 178\,872 & 464 & 493 & 509 \\
+Matriz de incidência & 295\,608 & 1\,989 & 2\,275 & 2\,073 \\
+\hline
+\end{tabular}
+\end{center}
+
+A lista de adjacência obteve as menores medianas de BFS e DFS nas
+quatro cargas. A lista de arestas consumiu menos memória retida.
+No hipergrafo da medição, a matriz de incidência usou 83\,664 bytes,
+enquanto a matriz de adjacência usou 180\,928. A diferença acompanha
+o número de vértices, o número de relações e as projeções em células.
+As medições caracterizam as topologias esparsas executadas.
+
+\section{Post-mortem de IA}
+
+\textbf{Prompt.} O pedido original incluiu estas instruções.
+
+\begin{quote}
+Siga o mesmo padrao que estamos seguindo com cada uma das tarefas, e
+siga os passos pedidos no pdf. Lembre de nos readmes especificos das
+tarefas passar indicacoes de execucao para ambos SOs, bibliotecas em
+requirements.txt se necessario, testes e documentacao.
+\end{quote}
+
+A primeira implementação fornecida pela IA usou o trecho abaixo.
+O cabeçalho e a condição foram copiados do código inicial.
+
+\begin{verbatim}
+def _pais_largura(grafo: Grafo, origem: Chave, destino: Chave | None = None):
+    ...
+        if atual == destino:
+            break
+\end{verbatim}
+
+A revisão encontrou uma ambiguidade real. \texttt{None} é uma chave
+válida e também representava ausência de destino. Em uma rede com
+\texttt{None} ligado ao vértice \texttt{"fim"}, a implementação inicial
+retornou apenas \texttt{[None]}. Com origem em outro vértice, o mesmo
+teste de igualdade interrompia o percurso ao chegar a \texttt{None}.
+
+A correção usa um objeto sentinela de identidade única. A parada ocorre
+quando há um destino explícito e a chave atual é igual a ele. Um teste
+de regressão cobre a busca com origem em \texttt{None}, a visita a
+\texttt{None} durante um percurso e um caminho cujo destino é
+\texttt{None}, nas quatro representações.
+
+\section{Resultados}
+
+Os 11 testes passaram em Python 3.10 no WSL2. A bateria verificou
+as ordens de visita de BFS e DFS em quatro exemplos nas quatro
+representações, a preservação de laços e paralelas, as restrições
+de pesos e a aceitação do autômato. Também conferiu a rota de
+800 metros, os sete segmentos de incidência do diagrama MER
+e a saída da interface de terminal.
+
+O catálogo de arestas favorece cenários com poucas consultas e
+orçamento de memória menor. A lista de adjacência favoreceu visitas
+repetidas nas topologias esparsas medidas. As matrizes favorecem a
+leitura explícita de adjacência ou incidência, com custo de espaço
+condicionado à densidade e à aridade das relações.
+\fi
+\end{document}

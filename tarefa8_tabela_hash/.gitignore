@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv-win/
+.venv-wsl/
+dados/
+relatorio.aux
+relatorio.log
+relatorio.out
+folha_de_rosto.aux
+folha_de_rosto.log
+folha_de_rosto.out

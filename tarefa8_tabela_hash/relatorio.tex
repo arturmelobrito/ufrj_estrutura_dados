@@ -1,0 +1,170 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage{babel}
+\babelprovide[main,import=pt-BR]{brazilian}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setmonofont{Latin Modern Mono}[Scale=0.88]
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  urlcolor=blue,
+  pdftitle={Tarefa 08 — Relatório de Análise Crítica},
+  pdfauthor={Emanuel Cardoso da Silva, Alanna Figueiredo Simões, Felipe Rodrigues Schoeffer, Artur de Melo Brito, Matheus de Sousa}
+}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlength{\emergencystretch}{2em}
+
+\begin{document}
+\begin{titlepage}
+\centering
+{\large Universidade Federal do Rio de Janeiro\par}
+Instituto de Matemática\par
+Departamento de Matemática Aplicada\par
+\vspace{1.4cm}
+MAE014 — Tópicos em Ciência de Dados B\par
+Estruturas de Dados e seus Algoritmos\par
+Prof. Milton R. Ramirez\par
+\vfill
+{\Huge\bfseries Tarefa 08\par}
+\vspace{0.4cm}
+{\LARGE Estruturas de Dados\par}
+{\LARGE Tabela de Hashing\par}
+\vspace{0.8cm}
+{\large Relatório de Análise Crítica com Post-Mortem de IA\par}
+\vfill
+{\large\bfseries Integrantes do grupo\par}
+\vspace{0.35cm}
+{\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}l@{\hspace{1.5cm}}c@{}}
+\hline
+\textbf{Nome completo} & \textbf{DRE} \\
+\hline
+Emanuel Cardoso da Silva & 122033151 \\
+Alanna Figueiredo Simões & 120053919 \\
+Felipe Rodrigues Schoeffer & 123311188 \\
+Artur de Melo Brito & 117224234 \\
+Matheus de Sousa & 123536584 \\
+\hline
+\end{tabular}\par}
+\vspace{0.8cm}
+\url{https://github.com/arturmelobrito/ufrj_estrutura_dados}\par
+\vspace{1cm}
+Rio de Janeiro\par
+Dezembro de 2026
+\end{titlepage}
+
+\ifdefined\SomenteCapa\else
+\section{Implementação}
+
+A classe \texttt{TabelaHash} em \texttt{tabela.py} usa uma lista de endereços
+como estrutura principal. Cada entrada ativa guarda uma chave inteira e o
+dado associado. Há dois métodos para resolver colisões. O endereçamento aberto
+procura o próximo endereço livre por sondagem linear circular e usa marcas
+para manter a continuidade das buscas após remoções. O encadeamento exterior
+mantém as entradas que compartilham o endereço em uma lista encadeada.
+A inserção compara a chave completa antes de classificar uma tentativa como
+duplicata. A busca e a remoção devolvem o dado associado. A capacidade dobra
+quando as entradas ativas ultrapassariam 75\%. No método aberto, a tabela
+reorganiza as entradas se a ocupação incluindo marcas ultrapassaria 87,5\%
+ao consumir uma posição nunca ocupada.
+
+Em \texttt{dispersao.py}, todas as funções recebem a chave e a capacidade
+atual. Foram implementadas divisão por módulo, dobra em grupos decimais,
+multiplicação pela aproximação da razão áurea, extração de dígitos centrais
+do quadrado, extração de dígitos da chave, raiz quadrada inteira e hash
+universal. A última usa $((ak+b)\bmod p)\bmod m$, com $p=2^{61}-1$ e
+parâmetros escolhidos por um gerador com semente 8. Foi escolhida para
+o exemplo após a comparação. O tamanho do domínio dos CPFs é inferior a $p$.
+
+Em \texttt{deduplicacao.py}, um leitor percorre o CSV e normaliza cada CPF
+para um inteiro antes de inserir a linha na tabela. Quando a inserção
+cria uma entrada nova, a linha segue para o CSV de saída, preservando a
+ordem da primeira ocorrência. Uma pontuação diferente no CPF ainda
+identifica o mesmo registro. O processamento usa um arquivo temporário e
+substitui a saída após ler toda a entrada. Os comandos \texttt{deduplicar}
+e \texttt{comparar} estão em \texttt{\_\_main\_\_.py}.
+
+\section{Complexidade e experimento}
+
+Com espalhamento uniforme e densidade controlada, inserir, buscar e remover
+custam $O(1)$ esperado, com custo amortizado para inserções que reorganizam
+a tabela. Para $n$ registros de tamanho limitado, a deduplicação custa
+$O(n)$ esperado. No pior caso, as chaves concentram-se em um único endereço,
+as operações podem percorrer $O(n)$ entradas e a deduplicação custa $O(n^2)$.
+A tabela ocupa $O(m+u)$ de memória para capacidade $m$ e $u$ chaves distintas,
+além do espaço ocupado pelos conteúdos das $u$ linhas. A entrada e a saída
+são processadas em fluxo. Uma estratégia de ordenação por comparações
+com deduplicação posterior custa $O(n\log n)$ em comparações para uma
+ordenação eficiente.
+
+O CSV sintético contém 20 linhas de dados, com 16 CPFs distintos e 4
+duplicatas. As chaves distintas formam uma progressão de passo 32. A tabela
+começou com capacidade 32 e nenhuma execução precisou reorganizá-la. A
+métrica soma os encontros com chaves diferentes na sondagem inicial de
+cada inserção, inclusive nas tentativas com chave repetida. A distribuição
+de restos iguais explica o resultado da divisão. As chaves próximas
+também têm a mesma raiz inteira nesta amostra.
+
+\begin{center}
+\begin{tabular}{lrr}
+\textbf{Função} & \textbf{Aberto} & \textbf{Encadeado}\\
+\hline
+Divisão & 143 & 134\\
+Dobra & 143 & 134\\
+Multiplicação & 7 & 6\\
+Meio-quadrado & 15 & 13\\
+Extração & 107 & 25\\
+Raiz & 143 & 134\\
+Universal & 0 & 0\\
+\end{tabular}
+\end{center}
+
+\section{Post-mortem de IA}
+
+\textbf{Solicitação do usuário.}
+\begin{quote}
+ok chat, terminamos a tarefa 6. Agora vamos para as tarefas 8, 9 e 10 (nao tem 7
+mesmo). Siga o mesmo padrao que estamos seguindo com cada uma das tarefas, e siga
+os passos pedidos no pdf. Lembre de nos readmes especificos das tarefas passar
+indicacoes de execucao para ambos SOs, bibliotecas em requirements.txt se
+necessario, testes e documentacao.
+\end{quote}
+
+\textbf{Iteração e revisão.} O trabalho delegado à IA pediu a implementação
+integral da tarefa 08 em uma pasta isolada. Na primeira implementação, a IA
+gerou este trecho em \texttt{remover} para o endereçamento aberto.
+
+\begin{verbatim}
+if self._metodo == "aberto":
+    self._vetor[local.indice] = None
+\end{verbatim}
+
+Um teste forçou as chaves 10 e 20 ao mesmo endereço, removeu 10 e tentou
+buscar 20. A primeira versão lançou \texttt{KeyError}. A posição vazia
+encerrava a sondagem e ocultava as entradas seguintes do agrupamento.
+
+\textbf{Refatoração.} A remoção passou a marcar a posição com
+\texttt{\_REMOVIDO}. Uma busca passa pela marca. Uma inserção memoriza
+a primeira posição marcada e continua sondando para verificar se a chave
+já existe antes de reaproveitar o endereço. O teste de regressão confirma
+que buscar 20, tentar reinseri-la e inserir uma chave inédita produzem os
+resultados esperados após a remoção de 10.
+
+Uma revisão adicional identificou que o escritor CSV configurado com
+\texttt{lineterminator="\textbackslash n"} podia quebrar um campo contendo
+retorno de carro isolado. A configuração padrão do escritor, com CRLF,
+garante que esse conteúdo seja citado. A regressão confere o conteúdo
+completo do campo na leitura da saída.
+
+\section{Resultados}
+
+Os 15 testes automatizados passaram em WSL, incluindo as sete funções,
+os dois métodos de colisão, a remoção, a reorganização, as entradas CSV
+inválidas e o terminal. As 14 combinações produziram 16 registros únicos e
+4 duplicatas removidas. O hash universal foi o mais favorável no exemplo
+avaliado, com as chaves e a capacidade escolhidas. A medição permite
+comparar funções em outros conjuntos onde a distribuição pode mudar.
+\fi
+\end{document}

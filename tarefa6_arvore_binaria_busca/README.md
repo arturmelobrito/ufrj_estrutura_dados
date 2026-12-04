@@ -1,5 +1,7 @@
 # Tarefa 06 — Árvore Binária de Busca
 
+[Enunciado da tarefa (PDF)](Tarefa%2006%20-%20Arvore%20Binaria%20de%20Busca.pdf)
+
 A tarefa implementa uma ABB com inserção, busca, remoção e percursos. A aplicação
 usa uma ABB balanceada do tipo AVL para cada índice de um arquivo de pessoas. A
 busca descobre a linha pela árvore e lê o registro diretamente do TXT.

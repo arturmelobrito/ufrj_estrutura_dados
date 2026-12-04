@@ -1,0 +1,1 @@
+# CPython 3.10 ou superior. A aplicação e os testes usam apenas a biblioteca padrão.

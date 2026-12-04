@@ -1,5 +1,7 @@
 # Tarefa 05 — Estruturas lineares
 
+[Enunciado da tarefa (PDF)](Tarefa%2005%20-%20Estruturas%20Lineares.pdf)
+
 ## Preparação
 
 Abra o terminal na raiz do repositório. Use Python 3.10 ou superior. O arquivo
