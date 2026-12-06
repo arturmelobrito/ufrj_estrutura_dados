@@ -167,4 +167,9 @@ As classes `ListaEncadeadaSimples`, `ListaEncadeadaDupla`, `Fila` e `Deque` est�
 python -m unittest discover -s tarefa5_estruturas_lineares/tests -v
 ```
 
-O relatório de análise crítica está em [relatorio.pdf](relatorio.pdf). Para recompilá-lo com XeLaTeX, execute `xelatex -output-directory=tarefa5_estruturas_lineares tarefa5_estruturas_lineares/relatorio.tex` duas vezes.
+## Entrega
+
+- [Relatório de análise crítica](relatorio.pdf)
+- [Folha de rosto avulsa](folha_de_rosto.pdf)
+
+Para recompilar o relatório com XeLaTeX, execute `xelatex -output-directory=tarefa5_estruturas_lineares tarefa5_estruturas_lineares/relatorio.tex` duas vezes.
